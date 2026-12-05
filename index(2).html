@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ফাস্ট মেসেজ</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--pr:#2563eb;--me:#dbeafe;--bd:#e5e7eb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#1a2130;--tx:#e8ebf2;--mu:#9aa3b5;--pr:#3b82f6;--me:#1e3a6e;--bd:#2a3347}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Noto Sans Bengali","Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.wrap>div{min-height:0}
+.top{background:var(--pr);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:8px;font-weight:700;flex:none}
+.top .sp{flex:1}
+.top button{background:#fff3;padding:6px 12px}
+.pad{padding:16px}
+#home,#dash,#reg,#main,#list{flex:1;overflow-y:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px}
+input,button{font:inherit}
+input{width:100%;padding:11px;margin:5px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+button{background:var(--pr);color:#fff;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+button.g{background:transparent;color:var(--pr);border:1px solid var(--pr)}
+.big{display:block;width:100%;margin:8px 0}
+.c{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd);cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pr);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.mu{color:var(--mu);font-size:13px}
+#chat{flex:1;display:flex;flex-direction:column}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);align-self:flex-start;word-break:break-word}
+.m.me{background:var(--me);align-self:flex-end}
+.send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--bd);background:var(--card);flex:none}
+.send input{margin:0}
+.nav{display:flex;background:var(--card);border-top:1px solid var(--bd);flex:none}
+.nav button{flex:1;background:transparent;color:var(--mu);border-radius:0;padding:12px}
+.nav button.on{color:var(--pr);font-weight:700}
+.hide{display:none!important}
+.err{color:#dc2626;font-size:14px;min-height:20px}
+</style></head><body>
+<div class="wrap">
+<div class="top"><span id="ttl">ফাস্ট মেসেজ</span><span class="sp"></span><button id="bk" class="hide">← ফিরে যান</button><button id="lo" class="hide">লগআউট</button></div>
+
+<!-- লগইনের আগের হোম -->
+<div id="home" class="pad">
+ <div class="card"><h2 style="margin-top:0">স্বাগতম 👋</h2><p class="mu">এক জনের সাথে আরেক জনের সরাসরি মেসেজ পাঠানোর অ্যাপ।</p>
+ <button class="big" onclick="show('dash')">ড্যাশবোর্ড</button></div>
+</div>
+
+<div id="dash" class="pad hide">
+ <div class="card"><h3 style="margin-top:0">লগইন</h3>
+  <input id="lp" type="tel" placeholder="ফোন নম্বর"><input id="lw" type="password" placeholder="পাসওয়ার্ড">
+  <button class="big" onclick="login()">লগইন করুন</button></div>
+ <button class="big g" onclick="show('reg')">নতুন অ্যাকাউন্ট খুলুন</button>
+ <div class="err" id="e1"></div>
+</div>
+
+<div id="reg" class="pad hide">
+ <div class="card"><h3 style="margin-top:0">অ্যাকাউন্ট তৈরি</h3>
+  <input id="rn" placeholder="নাম"><input id="rp" type="tel" placeholder="ফোন নম্বর (এটাই আপনার আইডি)">
+  <input id="rw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><input id="ra" placeholder="ঠিকানা">
+  <input id="rg" type="number" placeholder="বয়স"><input id="rf" placeholder="পেশা (ঐচ্ছিক)">
+  <button class="big" id="rb" onclick="register()">রেজিস্টার করুন</button></div>
+ <div class="err" id="e2"></div>
+</div>
+
+<!-- লগইনের পরের হোম -->
+<div id="main" class="pad hide">
+ <div class="card"><h2 style="margin-top:0">স্বাগতম, <span id="mn"></span> 👋</h2>
+  <p class="mu">অ্যাপে মোট <b id="cnt">0</b> জন বন্ধু আছে।</p>
+  <button class="big" onclick="show('list')">👥 বন্ধুদের তালিকা দেখুন</button></div>
+ <div class="err" id="e3"></div>
+</div>
+
+<div id="list" class="hide">
+ <div class="pad" style="padding-bottom:6px"><input id="q" placeholder="নাম বা নম্বর দিয়ে খুঁজুন" oninput="render()"></div>
+ <div id="cl"></div>
+</div>
+
+<div id="chat" class="hide">
+ <div id="msgs"></div>
+ <div class="send"><input id="mi" placeholder="মেসেজ লিখুন..."><button onclick="send()">পাঠান</button></div>
+</div>
+
+<div id="nav" class="nav hide">
+ <button id="n1" onclick="show('main')">🏠 হোম</button>
+ <button id="n2" onclick="show('list')">👥 বন্ধুরা</button>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyB3TGEiU5Ow6pz5r9ufOC5a8jg-qFWrzS8",authDomain:"akram-95852.firebaseapp.com",databaseURL:"https://akram-95852-default-rtdb.firebaseio.com",projectId:"akram-95852",storageBucket:"akram-95852.firebasestorage.app",messagingSenderId:"1086544796361",appId:"1:1086544796361:web:0dc174b066f96078be8b18"});
+const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
+const V=['home','dash','reg','main','list','chat'];
+let me=null,peer=null,peerName='',ref=null,usersRef=null,users=[],myName='',busy=false,fixed=false;
+
+function show(v){
+ V.forEach(x=>$(x).classList.toggle('hide',x!=v));
+ $('bk').classList.toggle('hide',!['dash','reg','chat'].includes(v));
+ $('lo').classList.toggle('hide',!me);
+ $('nav').classList.toggle('hide',!me||v=='chat');
+ $('n1').classList.toggle('on',v=='main');
+ $('n2').classList.toggle('on',v=='list');
+ $('ttl').textContent=v=='chat'?peerName:'ফাস্ট মেসেজ';
+ $('bk').onclick=()=>show(v=='chat'?'list':v=='reg'?'dash':'home');
+}
+const mail=p=>p.replace(/\D/g,'')+'@fastmessage.app';
+function msg(id,t){$(id).textContent=t}
+
+async function register(){
+ msg('e2','');
+ const n=$('rn').value.trim(),p=$('rp').value.trim(),w=$('rw').value,a=$('ra').value.trim(),g=$('rg').value;
+ if(!n||!p||!w||!a||!g)return msg('e2','অনুগ্রহ করে সব ঘর পূরণ করুন (পেশা ছাড়া)।');
+ busy=true;$('rb').disabled=true;
+ try{
+  const c=await auth.createUserWithEmailAndPassword(mail(p),w);
+  try{
+   await db.ref('users/'+c.user.uid).set({name:n,phone:p,address:a,age:+g,profession:$('rf').value.trim()});
+  }catch(err){
+   try{await c.user.delete()}catch(_){}
+   throw new Error('তথ্য সেভ হয়নি (ডেটাবেস Rules দেখুন): '+err.message);
+  }
+  busy=false;me=c.user;enter();
+ }catch(e){
+  busy=false;
+  msg('e2',e.code=='auth/email-already-in-use'?'এই নম্বরে অ্যাকাউন্ট আছে।':e.code=='auth/weak-password'?'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন।':e.message);
+ }
+ $('rb').disabled=false;
+}
+async function login(){
+ msg('e1','');
+ try{await auth.signInWithEmailAndPassword(mail($('lp').value),$('lw').value)}
+ catch(e){msg('e1','ফোন নম্বর বা পাসওয়ার্ড ভুল।')}
+}
+$('lo').onclick=()=>auth.signOut();
+
+auth.onAuthStateChanged(u=>{
+ if(busy)return;
+ me=u;
+ if(u){enter()}
+ else{
+  if(ref){ref.off();ref=null}
+  if(usersRef){usersRef.off();usersRef=null}
+  users=[];myName='';fixed=false;peer=null;
+  show('home');
+ }
+});
+function enter(){loadList();show('main')}
+
+function loadList(){
+ if(usersRef)usersRef.off();
+ usersRef=db.ref('users');
+ usersRef.on('value',s=>{
+  if(!me)return;
+  users=[];
+  let hasMe=false;
+  s.forEach(c=>{
+   const v=c.val()||{};
+   if(c.key==me.uid){hasMe=true;myName=v.name||''}
+   else users.push({id:c.key,name:v.name||'নামহীন',phone:v.phone||''});
+  });
+  // আগের ভাঙা অ্যাকাউন্ট: লগইন আছে কিন্তু প্রোফাইল সেভ হয়নি
+  if(!hasMe&&!fixed){
+   fixed=true;
+   const ph=(me.email||'').split('@')[0];
+   db.ref('users/'+me.uid).set({name:ph,phone:ph,address:'',age:0,profession:''})
+    .catch(e=>msg('e3','প্রোফাইল সেভ হয়নি: '+e.message));
+  }
+  $('mn').textContent=myName;
+  $('cnt').textContent=users.length;
+  render();
+ },e=>msg('e3','ডেটাবেস ত্রুটি: '+e.message));
+}
+function render(){
+ const l=$('cl'),q=$('q').value.trim().toLowerCase();
+ l.innerHTML='';
+ const arr=users.filter(u=>!q||u.name.toLowerCase().includes(q)||u.phone.includes(q));
+ if(!arr.length){
+  const d=document.createElement('div');d.className='mu pad';
+  d.textContent=users.length?'কাউকে পাওয়া যায়নি।':'এখনো আর কেউ অ্যাকাউন্ট খোলেনি।';
+  l.appendChild(d);return;
+ }
+ arr.forEach(u=>{
+  const d=document.createElement('div');d.className='c';
+  d.innerHTML='<div class="av"></div><div><b></b><div class="mu"></div></div>';
+  d.querySelector('.av').textContent=u.name[0];
+  d.querySelector('b').textContent=u.name;
+  d.querySelector('.mu').textContent=u.phone;
+  d.onclick=()=>openChat(u.id,u.name);
+  l.appendChild(d);
+ });
+}
+
+function bubble(text,mine){
+ const d=document.createElement('div');d.className='m'+(mine?' me':'');d.textContent=text;
+ $('msgs').appendChild(d);$('msgs').scrollTop=1e9;
+}
+function openChat(id,name){
+ peer=id;peerName=name;$('msgs').innerHTML='';
+ if(ref)ref.off();
+ show('chat');
+ ref=db.ref('chats/'+[me.uid,id].sort().join('_'));
+ ref.limitToLast(100).on('child_added',s=>{const v=s.val();bubble(v.text,v.from==me.uid)},e=>bubble('ত্রুটি: '+e.message,false));
+}
+function send(){
+ const t=$('mi').value.trim();
+ if(!t||!peer)return;
+ $('mi').value='';
+ ref.push({from:me.uid,text:t,t:Date.now()}).catch(e=>bubble('পাঠানো যায়নি: '+e.message,false));
+}
+$('mi').addEventListener('keydown',e=>{if(e.key=='Enter')send()});
+</script></body></html>
